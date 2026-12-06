@@ -102,6 +102,26 @@ export const artworkType = defineType({
       initialValue: false,
     }),
     defineField({
+      name: 'printDimensionsFromArtwork',
+      title: 'Use the Dimensions above as the Print Dimensions',
+      type: 'boolean',
+      description:
+        'On by default. Untick to give the print its own size line below.',
+      initialValue: true,
+      hidden: ({ document }) => !document?.printsAvailable,
+    }),
+    defineField({
+      name: 'printDimensions',
+      title: 'Print Dimensions',
+      type: 'string',
+      description: 'Size line shown on the print page, e.g. 29.7 × 42 cm',
+      // only asked for once the artist has opted out of reusing Dimensions.
+      // Never-touched documents have no value, so treat anything but an
+      // explicit false as "reuse the artwork's Dimensions".
+      hidden: ({ document }) =>
+        !document?.printsAvailable || document?.printDimensionsFromArtwork !== false,
+    }),
+    defineField({
       name: 'printSizes',
       title: 'Print Sizes (override)',
       type: 'array',

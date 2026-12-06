@@ -12,6 +12,7 @@ export async function getStaticPaths() {
     sanityClient.fetch<Artwork[]>(`
       *[_type == "artwork" && printsAvailable == true && defined(slug.current)] | order(orderRank) {
         title, image, altText, "slug": slug.current,
+        dimensions, printDimensions, printDimensionsFromArtwork,
         printSizes[]{ label, dimensions, price }
       }
     `),
@@ -59,6 +60,12 @@ const mailtoFor = (title: string, size: string) => {
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 
+// the print's size line: its own Print Dimensions, or the artwork's
+// Dimensions when the artist left that reuse ticked. Documents saved before
+// the field existed have no value, so only an explicit false opts out.
+const printDims =
+  art.printDimensionsFromArtwork === false ? art.printDimensions : art.dimensions;
+
 const firstSize = sizes[0] ? sizeText(sizes[0]) : '';
 const base = urlFor(art.image).auto('format');
 ---
@@ -81,6 +88,7 @@ const base = urlFor(art.image).auto('format');
       {page?.printSubtitle && (
         <p class="print-detail__subtitle">{page.printSubtitle}</p>
       )}
+      {printDims && <p class="print-detail__dimensions">{printDims}</p>}
       <div class="buy">
         {sizes.length > 0 && (
           <div class="buy__sizes">
@@ -173,6 +181,16 @@ const base = urlFor(art.image).auto('format');
     font-weight: 300;
     letter-spacing: 0.06em;
     color: #8a8a8a;
+    margin: 0 0 22px;
+  }
+  /* the size line sits right under the paper subtitle, so close the gap
+     between the two and let the dimensions carry the spacing below */
+  .print-detail__subtitle:has(+ .print-detail__dimensions) { margin-bottom: 5px; }
+  .print-detail__dimensions {
+    font-size: 12.5px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: #6f6f6f;
     margin: 0 0 22px;
   }
 
