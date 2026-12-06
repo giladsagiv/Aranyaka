@@ -127,7 +127,7 @@ export const artworkType = defineType({
       type: 'array',
       of: [{ type: 'printSize' }],
       description:
-        'Optional — sizes/prices just for this print. Leave empty to use the default table from the Prints Page.',
+        'Optional — sizes/prices just for this print. Leave empty to use this artwork’s category table, or the default from the Prints Page.',
       hidden: ({ document }) => !document?.printsAvailable,
     }),
     defineField({

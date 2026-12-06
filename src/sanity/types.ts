@@ -17,6 +17,8 @@ export interface Artwork {
   printDimensions?: string
   printDimensionsFromArtwork?: boolean
   printSizes?: PrintSize[]
+  categoryPrintSubtitle?: string
+  categoryPrintSizes?: PrintSize[]
   journalSlug?: string
   journalTitle?: string
 }
@@ -28,6 +30,8 @@ export interface Category {
   seriesTitle?: string
   seriesSubtitle?: string
   statement?: string
+  printSubtitle?: string
+  printSizes?: PrintSize[]
 }
 
 export interface HomePage {

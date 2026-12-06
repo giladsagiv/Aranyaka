@@ -25,7 +25,7 @@ export const printsPageType = defineType({
       title: 'Print Subtitle',
       type: 'string',
       description:
-        'Line shown under every print’s title, e.g. "Art Print on 220g Textured Paper".',
+        'Line shown under every print’s title, e.g. "Art Print on 220g Textured Paper". A category can override it.',
     }),
     defineField({
       name: 'sizes',
@@ -33,7 +33,7 @@ export const printsPageType = defineType({
       type: 'array',
       of: [{ type: 'printSize' }],
       description:
-        'The default size/price table applied to every print. A single artwork can override this on its own page.',
+        'The default size/price table applied to every print. A category or a single artwork can override it.',
     }),
     defineField({
       name: 'details',

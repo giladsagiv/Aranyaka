@@ -13,7 +13,9 @@ export async function getStaticPaths() {
       *[_type == "artwork" && printsAvailable == true && defined(slug.current)] | order(orderRank) {
         title, image, altText, "slug": slug.current,
         dimensions, printDimensions, printDimensionsFromArtwork,
-        printSizes[]{ label, dimensions, price }
+        printSizes[]{ label, dimensions, price },
+        "categoryPrintSubtitle": category->printSubtitle,
+        "categoryPrintSizes": category->printSizes[]{ label, dimensions, price }
       }
     `),
     sanityClient.fetch<PrintsPage | null>(`
@@ -38,9 +40,18 @@ const { art, page, contact } = Astro.props;
 
 const email = contact?.email || '';
 const globalSizes: PrintSize[] = page?.sizes || [];
-// per-artwork sizes override the global table when present
+const categorySizes: PrintSize[] = art.categoryPrintSizes || [];
+// most specific table wins: this print's own, then its category's (a group
+// whose prints differ from the rest), then the Prints Page default
 const sizes =
-  art.printSizes && art.printSizes.length > 0 ? art.printSizes : globalSizes;
+  art.printSizes && art.printSizes.length > 0
+    ? art.printSizes
+    : categorySizes.length > 0
+      ? categorySizes
+      : globalSizes;
+
+// same for the paper line under the title, minus the per-artwork level
+const subtitle = art.categoryPrintSubtitle || page?.printSubtitle;
 
 // email templates live in i18n; {title}/{size} are filled per chosen size
 const subjectTpl = t('prints.mailSubject');
@@ -85,9 +96,7 @@ const base = urlFor(art.image).auto('format');
         />
       </div>
       <h1 class="print-detail__title">{art.title}</h1>
-      {page?.printSubtitle && (
-        <p class="print-detail__subtitle">{page.printSubtitle}</p>
-      )}
+      {subtitle && <p class="print-detail__subtitle">{subtitle}</p>}
       {printDims && <p class="print-detail__dimensions">{printDims}</p>}
       <div class="buy">
         {sizes.length > 0 && (
