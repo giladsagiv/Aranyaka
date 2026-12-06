@@ -14,8 +14,6 @@ export interface Artwork {
   hideFromGallery?: boolean
   provenance?: string
   printsAvailable?: boolean
-  printDimensions?: string
-  printDimensionsFromArtwork?: boolean
   printSizes?: PrintSize[]
   categoryPrintSubtitle?: string
   categoryPrintSizes?: PrintSize[]
